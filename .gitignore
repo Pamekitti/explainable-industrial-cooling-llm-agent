@@ -42,8 +42,6 @@ venv.bak/
 # Jupyter Notebook
 .ipynb_checkpoints
 *.ipynb_checkpoints/
-*/.ipynb_checkpoints/*
-*.nbconvert.ipynb
 
 # Environment variables
 .env
@@ -63,17 +61,6 @@ htmlcov/
 # Data (uncomment if you don't want to track data files)
 # data/historical_data/*
 # !data/historical_data/.gitkeep
-
-# Model outputs
-models/
-outputs/
-experiments/
-*.pkl
-*.h5
-*.pt
-*.pth
-*.onnx
-*.joblib
 
 # LangSmith
 .langsmith/
