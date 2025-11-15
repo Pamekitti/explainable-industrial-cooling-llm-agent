@@ -1,7 +1,12 @@
 import os
+import warnings
 from typing import List
 from dotenv import load_dotenv
 from pydantic import BaseModel, Field
+
+# Suppress deprecation warnings
+warnings.filterwarnings("ignore", category=DeprecationWarning)
+warnings.filterwarnings("ignore", category=UserWarning, module="pydantic")
 
 from langgraph.prebuilt import create_react_agent
 from langchain_core.tools import tool
