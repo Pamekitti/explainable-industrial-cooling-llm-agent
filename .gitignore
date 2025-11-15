@@ -25,6 +25,7 @@ MANIFEST
 
 # Virtual environments
 venv/
+.venv/
 env/
 ENV/
 env.bak/
@@ -41,6 +42,8 @@ venv.bak/
 # Jupyter Notebook
 .ipynb_checkpoints
 *.ipynb_checkpoints/
+*/.ipynb_checkpoints/*
+*.nbconvert.ipynb
 
 # Environment variables
 .env
@@ -62,8 +65,15 @@ htmlcov/
 # !data/historical_data/.gitkeep
 
 # Model outputs
+models/
 outputs/
 experiments/
+*.pkl
+*.h5
+*.pt
+*.pth
+*.onnx
+*.joblib
 
 # LangSmith
 .langsmith/
