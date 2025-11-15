@@ -10,7 +10,7 @@ from langgraph.prebuilt import create_react_agent
 from langchain_core.messages import HumanMessage
 
 from holistic_ai_bedrock import get_chat_model
-from tools import get_system_state, predict_chiller_power
+from tools import get_system_state, predict_chiller_power, submit_control_decision
 from prompt import CHILLER_CONTROL_SYSTEM_PROMPT
 
 load_dotenv()
@@ -18,7 +18,7 @@ load_dotenv()
 
 def build_agent():
     llm = get_chat_model("claude-3-5-sonnet")
-    tools = [get_system_state, predict_chiller_power]
+    tools = [get_system_state, predict_chiller_power, submit_control_decision]
 
     agent = create_react_agent(
         llm.with_config({"system": CHILLER_CONTROL_SYSTEM_PROMPT}),
@@ -30,6 +30,7 @@ def build_agent():
 
 if __name__ == "__main__":
     import sys
+    import json
 
     query = sys.argv[1] if len(sys.argv) > 1 else "What chiller configuration should we use at 2025-07-15 14:00:00?"
 
@@ -37,9 +38,42 @@ if __name__ == "__main__":
     result = agent.invoke({"messages": [HumanMessage(content=query)]})
 
     print(f"\nQuery: {query}\n")
-    print("=" * 60)
-    print(result['messages'][-1].content)
-    print("=" * 60)
+    print("=" * 80)
+    print("AGENT EXECUTION TRACE")
+    print("=" * 80)
+
+    # Print detailed information about each message/tool call
+    for i, msg in enumerate(result['messages']):
+        msg_type = type(msg).__name__
+
+        if msg_type == "HumanMessage":
+            print(f"\n[{i}] USER INPUT")
+            print(f"    {msg.content}")
+
+        elif msg_type == "AIMessage":
+            if hasattr(msg, 'tool_calls') and msg.tool_calls:
+                print(f"\n[{i}] TOOL CALLS")
+                for tool_call in msg.tool_calls:
+                    print(f"    Tool: {tool_call['name']}")
+                    print(f"    Input: {json.dumps(tool_call['args'], indent=6)}")
+            elif msg.content:
+                print(f"\n[{i}] AI RESPONSE")
+                print(f"    {msg.content}")
+
+        elif msg_type == "ToolMessage":
+            print(f"\n[{i}] TOOL OUTPUT")
+            print(f"    Tool: {msg.name}")
+            try:
+                output = json.loads(msg.content) if isinstance(msg.content, str) else msg.content
+                print(f"    Result: {json.dumps(output, indent=6)}")
+            except:
+                print(f"    Result: {msg.content}")
+
+    print("\n" + "=" * 80)
+    print("FINAL RESPONSE")
+    print("=" * 80)
+    print(result['messages'][-1].content if result['messages'][-1].content else "(No text output - decision submitted via tool)")
+    print("=" * 80)
 
     # Show trace URL if LangSmith is enabled
     if os.getenv("LANGCHAIN_TRACING_V2") == "true":

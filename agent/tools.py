@@ -12,6 +12,38 @@ env = ChillerEnvironment()
 
 
 @tool
+def submit_control_decision(recommended_chillers: list, reasoning: str) -> dict:
+    """
+    Submit your final control decision for which chillers to enable.
+
+    Call this tool when you have determined the optimal chiller configuration.
+    This is your FINAL answer - call this tool to complete the task.
+
+    Args:
+        recommended_chillers: List of chiller names to enable, e.g., ["chiller_1"] or ["chiller_1", "chiller_3"]
+        reasoning: Brief explanation (2-3 sentences) why this configuration is optimal
+
+    Returns:
+        The formatted control decision as JSON
+    """
+    import json
+
+    decision = {
+        "recommended_chillers": recommended_chillers,
+        "reasoning": reasoning
+    }
+
+    # Print the JSON output
+    print("\n" + "=" * 60)
+    print("CONTROL DECISION")
+    print("=" * 60)
+    print(json.dumps(decision, indent=2))
+    print("=" * 60)
+
+    return decision
+
+
+@tool
 def get_system_state(timestamp: str) -> dict:
     """
     Get complete chiller plant state at a specific time from historical data.
