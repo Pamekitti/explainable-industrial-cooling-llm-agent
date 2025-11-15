@@ -13,43 +13,36 @@ from langchain_core.tools import tool
 from langchain_core.messages import HumanMessage
 
 from holistic_ai_bedrock import get_chat_model
+from tools import get_system_state, predict_chiller_power
+from prompt import CHILLER_CONTROL_SYSTEM_PROMPT
 
 load_dotenv()
 
 
 # Structured Output Schema
-class SystemAnalysis(BaseModel):
-    """Analysis of the chiller system state."""
-    timestamp: str = Field(description="Timestamp analyzed")
-    status: str = Field(description="Overall system status: normal/warning/critical")
-    summary: str = Field(description="One sentence summary")
-    key_metrics: List[str] = Field(description="3-5 important metrics")
-    recommendations: List[str] = Field(description="2-3 recommendations")
-
-
-@tool
-def get_system_state(timestamp: str) -> dict:
-    """Get the current chiller system state at a given timestamp."""
-    return {
-        "timestamp": timestamp,
-        "cooling_load_tons": 850,
-        "outdoor_temp_f": 75,
-        "chilled_water_temp_f": 44,
-        "total_power_kw": 450
-    }
+class ControlDecision(BaseModel):
+    """AI control decision for chiller plant."""
+    recommended_chillers: List[str] = Field(description="Which chillers to enable, e.g. ['chiller_1'] or ['chiller_1', 'chiller_3']")
+    predicted_power_kw: float = Field(description="Expected plant power in kW")
+    reasoning: str = Field(description="Brief explanation why this is optimal (2-3 sentences max)")
 
 
 def build_agent(use_structured_output=False):
     llm = get_chat_model("claude-3-5-sonnet")
 
+    tools = [get_system_state, predict_chiller_power]
+
     if use_structured_output:
         agent = create_react_agent(
-            llm,
-            tools=[get_system_state],
-            response_format=SystemAnalysis
+            llm.with_config({"system": CHILLER_CONTROL_SYSTEM_PROMPT}),
+            tools=tools,
+            response_format=ControlDecision
         )
     else:
-        agent = create_react_agent(llm, tools=[get_system_state])
+        agent = create_react_agent(
+            llm.with_config({"system": CHILLER_CONTROL_SYSTEM_PROMPT}),
+            tools=tools
+        )
 
     return agent
 
@@ -57,7 +50,7 @@ def build_agent(use_structured_output=False):
 if __name__ == "__main__":
     import sys
 
-    query = sys.argv[1] if len(sys.argv) > 1 else "Analyze the system state at 2025-01-15 14:00:00"
+    query = sys.argv[1] if len(sys.argv) > 1 else "What chiller configuration should we use at 2025-07-15 14:00:00?"
     use_structured = "--structured" in sys.argv
 
     agent = build_agent(use_structured_output=use_structured)
@@ -66,18 +59,15 @@ if __name__ == "__main__":
     print(f"\nQuery: {query}\n")
 
     if use_structured and "structured_response" in result:
-        # Show structured output
-        structured = result["structured_response"]
-        print("=== STRUCTURED OUTPUT ===")
-        print(f"Timestamp: {structured.timestamp}")
-        print(f"Status: {structured.status}")
-        print(f"Summary: {structured.summary}")
-        print(f"\nKey Metrics:")
-        for metric in structured.key_metrics:
-            print(f"  • {metric}")
-        print(f"\nRecommendations:")
-        for rec in structured.recommendations:
-            print(f"  • {rec}")
+        # Show structured control decision
+        d = result["structured_response"]
+        print("=" * 50)
+        print("CONTROL DECISION")
+        print("=" * 50)
+        print(f"Enable: {', '.join(d.recommended_chillers)}")
+        print(f"Predicted Power: {d.predicted_power_kw:.1f} kW")
+        print(f"\nReasoning: {d.reasoning}")
+        print("=" * 50)
     else:
         # Show regular response
         print(f"Response: {result['messages'][-1].content}")

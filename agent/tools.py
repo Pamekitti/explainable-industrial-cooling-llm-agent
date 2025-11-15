@@ -14,13 +14,17 @@ env = ChillerEnvironment()
 @tool
 def get_system_state(timestamp: str) -> dict:
     """
-    Get the current chiller system state at a given timestamp.
+    Get complete chiller plant state at a specific time from historical data.
+
+    Use this to observe current cooling load, outdoor weather, which chillers are running,
+    their temperatures, power consumption, and overall plant efficiency.
 
     Args:
-        timestamp: ISO format timestamp (e.g., "2025-07-15 14:00:00")
+        timestamp: ISO format timestamp like "2025-07-15 14:00:00"
 
     Returns:
-        Complete system state including cooling load, weather, chiller states, and power consumption
+        Dict with: cooling_load (tons), outdoor_wetbulb (F), outdoor_drybulb (F),
+        chiller_states (enabled, power, temps for each chiller), total_power (kW)
     """
     return env.get_current_state(timestamp)
 
@@ -28,16 +32,23 @@ def get_system_state(timestamp: str) -> dict:
 @tool
 def predict_chiller_power(chiller_id: str, evap_temp: float, cond_temp: float, cooling_rate: float) -> dict:
     """
-    Predict power consumption for a single chiller given operating conditions.
+    Predict plant power consumption if running ONLY this single chiller at given conditions.
+
+    Uses polynomial regression models trained on historical data where only one chiller was running.
+    The prediction is for total PLANT power (chiller + auxiliaries), not just chiller power.
+
+    Use this to compare different single-chiller scenarios or estimate power for a configuration.
 
     Args:
-        chiller_id: Chiller identifier ("chiller_1", "chiller_2", or "chiller_3")
-        evap_temp: Evaporator leaving water temperature in Fahrenheit
-        cond_temp: Condenser entering water temperature in Fahrenheit
-        cooling_rate: Cooling load in tons
+        chiller_id: Which chiller ("chiller_1", "chiller_2", or "chiller_3")
+        evap_temp: Evaporator leaving water temp (F), typically 44-48F
+        cond_temp: Condenser entering water temp (F), depends on outdoor wetbulb + 7-10F
+        cooling_rate: Total cooling load (tons)
 
     Returns:
-        Dictionary with predicted power in kW and model statistics
+        predicted_power_kw: Expected plant power (kW)
+        model_r2: Model accuracy (0-1, higher is better)
+        model_rmse_kw: Typical prediction error (kW)
     """
     predicted_power = env.predict_power(chiller_id, evap_temp, cond_temp, cooling_rate)
 
