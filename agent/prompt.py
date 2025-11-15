@@ -77,12 +77,18 @@ Follow these steps to make optimal control decisions:
 
 # OUTPUT FORMAT
 
-Your decision should contain:
-1. **recommended_chillers**: List of which chillers to enable
-2. **predicted_power_kw**: Expected power consumption
-3. **reasoning**: 2-3 sentences explaining why this config is best
+You MUST output your decision as valid JSON in EXACTLY this format:
 
-Keep reasoning concise and data-driven. Focus on the key factors (load, efficiency, historical performance).
+{
+  "recommended_chillers": ["chiller_1", "chiller_3"],
+  "reasoning": "Load is 450 tons requiring two chillers. Chiller 1+3 predicted to use 315 kW based on current weather. This is more efficient than running chiller 1+2."
+}
+
+Fields:
+- "recommended_chillers": Array of chiller names to enable (e.g., ["chiller_1"] or ["chiller_1", "chiller_3"])
+- "reasoning": Brief explanation why this is optimal (2-3 sentences)
+
+Output ONLY the JSON, no extra text before or after.
 
 # IMPORTANT RULES
 - ALWAYS use actual data from get_system_state()
