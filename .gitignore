@@ -25,6 +25,7 @@ MANIFEST
 
 # Virtual environments
 venv/
+.venv/
 env/
 ENV/
 env.bak/
@@ -61,9 +62,6 @@ htmlcov/
 # data/historical_data/*
 # !data/historical_data/.gitkeep
 
-# Model outputs
-outputs/
-experiments/
-
 # LangSmith
 .langsmith/
+*.ipynb
