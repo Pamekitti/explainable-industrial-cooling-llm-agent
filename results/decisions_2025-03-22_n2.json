@@ -1,0 +1,26 @@
+{
+  "run_id": "ec1f5c87-518c-47e2-a176-39e9965b581a",
+  "simulation_date": "2025-03-22",
+  "total_runs": 2,
+  "successful_runs": 2,
+  "decisions": [
+    {
+      "run_id": "ec1f5c87-518c-47e2-a176-39e9965b581a",
+      "timestamp": "2025-03-22 00:00:00",
+      "run_number": 1,
+      "recommended_chillers": [
+        "chiller_3"
+      ],
+      "reasoning": "Chiller_3 is already delivering the required cooling at ~59% load with a total plant power of 177\u202fkW, which is lower than the predicted power for running either chiller_1 (221\u202fkW) or chiller_2 (177\u202fkW) alone. Keeping only chiller_3 on meets the load efficiently."
+    },
+    {
+      "run_id": "ec1f5c87-518c-47e2-a176-39e9965b581a",
+      "timestamp": "2025-03-22 00:15:00",
+      "run_number": 2,
+      "recommended_chillers": [
+        "chiller_3"
+      ],
+      "reasoning": "Chiller_3 alone meets the 339.5\u2011ton load at ~77% load with a total plant power of ~254\u202fkW, which is lower than the predicted power for running either chiller_1 or chiller_2 alone (~259\u2011262\u202fkW). Keeping only chiller_3 on therefore minimizes energy consumption."
+    }
+  ]
+}

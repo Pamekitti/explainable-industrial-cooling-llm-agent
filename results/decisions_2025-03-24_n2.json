@@ -1,0 +1,27 @@
+{
+  "run_id": "901e8e24-790e-492a-a4a6-8b1c1b382011",
+  "simulation_date": "2025-03-24",
+  "total_runs": 2,
+  "successful_runs": 2,
+  "decisions": [
+    {
+      "run_id": "901e8e24-790e-492a-a4a6-8b1c1b382011",
+      "timestamp": "2025-03-24 00:00:00",
+      "run_number": 1,
+      "recommended_chillers": [
+        "chiller_2"
+      ],
+      "reasoning": "Chiller_2 provides the lowest predicted plant power for the required 363\u202ftons (\u2248314\u202fkW) and is already operating efficiently at ~78% load. Adding chiller_1 would increase total power consumption."
+    },
+    {
+      "run_id": "901e8e24-790e-492a-a4a6-8b1c1b382011",
+      "timestamp": "2025-03-24 00:15:00",
+      "run_number": 2,
+      "recommended_chillers": [
+        "chiller_2",
+        "chiller_3"
+      ],
+      "reasoning": "The 474\u2011ton load exceeds a single chiller's capacity; running chiller_2 (already on) with chiller_3 provides the lowest combined predicted plant power (~393\u202fkW) and balances load efficiently."
+    }
+  ]
+}

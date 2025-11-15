@@ -9,15 +9,35 @@ warnings.filterwarnings("ignore", category=UserWarning, module="pydantic")
 from langgraph.prebuilt import create_react_agent
 from langchain_core.messages import HumanMessage
 
-from holistic_ai_bedrock import get_chat_model
-from tools import get_system_state, predict_chiller_power, submit_control_decision
-from prompt import CHILLER_CONTROL_SYSTEM_PROMPT
+from agent.tools import get_system_state, predict_chiller_power, submit_control_decision
+from agent.prompt import CHILLER_CONTROL_SYSTEM_PROMPT
 
 load_dotenv()
 
 
+def get_llm():
+    """Get LLM based on MODEL_PROVIDER environment variable."""
+    provider = os.getenv("MODEL_PROVIDER", "holistic_ai").lower()
+
+    if provider == "holistic_ai":
+        from holistic_ai_bedrock import get_chat_model
+        return get_chat_model("claude-3-5-sonnet")
+
+    elif provider == "openai_compatible":
+        from langchain_openai import ChatOpenAI
+        return ChatOpenAI(
+            model=os.getenv("OPENAI_COMPATIBLE_MODEL_NAME", "llama-3.3-70b"),
+            base_url=os.getenv("OPENAI_COMPATIBLE_BASE_URL"),
+            api_key=os.getenv("OPENAI_COMPATIBLE_API_KEY"),
+            temperature=0
+        )
+
+    else:
+        raise ValueError(f"Unknown MODEL_PROVIDER: {provider}. Use 'holistic_ai' or 'openai_compatible'")
+
+
 def build_agent():
-    llm = get_chat_model("claude-3-5-sonnet")
+    llm = get_llm()
     tools = [get_system_state, predict_chiller_power, submit_control_decision]
 
     agent = create_react_agent(
