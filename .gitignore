@@ -64,5 +64,4 @@ htmlcov/
 
 # LangSmith
 .langsmith/
-
-.ipynb
+*.ipynb
